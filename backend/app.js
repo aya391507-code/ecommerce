@@ -10,6 +10,7 @@ app.use(cors())
 const CategorieRouter = require("./routes/categorie.route.js")
 const articleRouter = require("./routes/article.route")
 const scategorieRouter = require("./routes/scategorie.route")
+const userRouter = require("./routes/user.route")
 
 //connexion a la base de données
 mongoose.connect(process.env.DATABASE)
@@ -22,6 +23,7 @@ mongoose.connect(process.env.DATABASE)
 app.use("/api/categories", CategorieRouter)
 app.use('/api/articles', articleRouter);
 app.use('/api/scategories', scategorieRouter);
+app.use('/api/users', userRouter)
 
 // ============================================================
 // Serveur MCP : expose les services web sous forme de "tools"
