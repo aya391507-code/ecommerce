@@ -1,9 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const Article = require("../models/article")
+const { uploadFile } = require('../middleware/uploadfile')
+const { verifyToken } = require('../middleware/verify-token')
+const { authorizeRoles } = require('../middleware/authorizeRoles')
 
 // afficher la liste des articles.
-router.get('/', async (req, res) => {
+router.get('/', verifyToken, authorizeRoles('user', 'admin', 'visiteur'), async (req, res) => {
   try {
     const articles = await Article.find({}, null, { sort: { '_id': -1 } }).populate("scategorieID").exec();
     res.status(200).json(articles);
@@ -13,16 +16,18 @@ router.get('/', async (req, res) => {
 });
 
 // créer un nouvel article
-router.post('/', async (req, res) => {
-  const nouvarticle = new Article(req.body)
+router.post('/', verifyToken, uploadFile.single('imageart'), async (req, res) => {
   try {
-    const response = await nouvarticle.save();
-    const articles = await Article.findById(response._id).populate("scategorieID").exec();
-    res.status(200).json(articles);
-  } catch (error) {
-    res.status(404).json({ message: error.message });
+    const article = new Article({
+      ...req.body,
+      imageart: req.file?.filename
+    })
+    await article.save()
+    res.status(201).send(article)
+  } catch (err) {
+    res.status(400).send({ success: false, message: err.message })
   }
-});
+})
 
 // NOUVEAU : liste des marques sans doublons
 // (doit être placée AVANT la route '/:articleId', sinon "marques" serait pris pour un id)

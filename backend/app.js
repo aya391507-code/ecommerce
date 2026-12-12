@@ -6,6 +6,8 @@ const app = express()
 dotenv.config()
 app.use(express.json())
 app.use(cors())
+app.use(express.static(__dirname + '/'));
+app.use(express.static('public'))
 
 const CategorieRouter = require("./routes/categorie.route.js")
 const articleRouter = require("./routes/article.route")
